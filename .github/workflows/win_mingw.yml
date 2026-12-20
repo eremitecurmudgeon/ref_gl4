@@ -37,7 +37,18 @@ jobs:
           curl -o makebuildenv.sh https://raw.githubusercontent.com/yquake2/yquake2/refs/heads/master/stuff/winbuild/makebuildenv.sh
           chmod +x makebuildenv.sh
           ./makebuildenv.sh buildenv
-          echo "${GITHUB_WORKSPACE}/buildenv/w64devkit-${{matrix.arch}}/bin/" >> ${GITHUB_PATH}
+          echo "${GITHUB_WORKSPACE}/buildenv/w64devkit-${{matrix.arch}}/bin/" >> ${GITHUB_PATH
+      - name: Build
+        shell: sh -l {0}
+        run: |
+          cd ${GITHUB_WORKSPACE}
+          SDL3_DIR="${GITHUB_WORKSPACE}/buildenv/dep/SDL3"
+          SDL3_ARCH="${SDL3_DIR}/${{matrix.family}}-w64-mingw32"
+          VK_INC="${GITHUB_WORKSPACE}/buildenv/dep/vulkan-sdk/include"
+          make -j4 \
+            INCLUDE="-I${VK_INC}" \
+            SDLCFLAGS="-I${SDL3_ARCH}/include -DUSE_SDL3" \
+            SDLLDFLAGS="-L${SDL3_ARCH}/lib -lSDL3"
       - name: Build
         shell: sh -l {0}
         run: |
