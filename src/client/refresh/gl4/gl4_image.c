@@ -661,13 +661,18 @@ GL4_FindImage(const char *name, imagetype_t type)
 	memset(namewe, 0, 256);
 	memcpy(namewe, name, len - (strlen(ext) + 1));
 
-	if (len < 5)
+	char fixedname[256];
+
+	if (len < 5 || len >= sizeof(fixedname))
 	{
 		return NULL;
 	}
 
+	memcpy(fixedname, name, len + 1);
+	name = fixedname;
+
 	/* fix backslashes */
-	while ((ptr = strchr(name, '\\')))
+	while ((ptr = strchr(fixedname, '\\')))
 	{
 		*ptr = '/';
 	}
