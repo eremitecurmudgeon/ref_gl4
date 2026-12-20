@@ -1,3 +1,9 @@
+[![Linux Build](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux-build.yml)
+[![Windows MinGW Build](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw.yml)
+[![macOS Build](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/macos-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/macos-build.yml)
+
+This fork applies minor bug fixes and adds Linux, Windows, and macOS build support.
+
 # OpenGL 4.6 Renderer Library for Yamagi Quake II
 
 This is an OpenGL 4.6 renderer library for Yamagi Quake II.

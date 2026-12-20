@@ -1,3 +1,11 @@
+## 2026-12-20 (CI and macOS build updates)
+
+- Lift nested worker() to file-scope static GL4_ParticlesWorker() in
+  src/client/refresh/gl4/gl4_main.c for Apple Clang compatibility.
+- Add .github/workflows/linux-build.yml (x86_64 and aarch64).
+- Add .github/workflows/macos-build.yml (Homebrew SDL3 library path).
+- Add workflow status badges and brief fork note to README.md.
+
 Eremite Curmudgeon 2026-12-20
 
 ref_gl4 (Yamagi Quake II OpenGL 4 Renderer Fork) ------------------------------
