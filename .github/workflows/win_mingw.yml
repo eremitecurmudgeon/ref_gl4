@@ -42,6 +42,22 @@ jobs:
         shell: sh -l {0}
         run: |
           cd ${GITHUB_WORKSPACE}
+          SDL_ROOT=${GITHUB_WORKSPACE}/buildenv/dep/SDL3
+          ls -la "${SDL_ROOT}"
+          SDL_INC="${SDL_ROOT}/${{matrix.family}}-w64-mingw32/include"
+          SDL_LIB="${SDL_ROOT}/${{matrix.family}}-w64-mingw32/lib"
+          if [ ! -f "${SDL_INC}/SDL3/SDL.h" ]; then
+            SDL_INC="${SDL_ROOT}/include"
+            SDL_LIB="${SDL_ROOT}/lib"
+          fi
+          make clean || true
+          make -j4 YQ2_OSTYPE=Windows \
+            SDLCFLAGS="-I${SDL_INC} -DUSE_SDL3" \
+            SDLLDFLAGS="-L${SDL_LIB} -lSDL3"
+      - name: Build
+        shell: sh -l {0}
+        run: |
+          cd ${GITHUB_WORKSPACE}
           make clean || true
       - name: Build
         shell: sh -l {0}
