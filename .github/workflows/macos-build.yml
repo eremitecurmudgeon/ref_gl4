@@ -20,7 +20,7 @@ jobs:
 
       - name: Build release/ref_gl4.so
         run: |
-          sdl3_lib="$(brew --prefix sdl3)/lib"
-          make clean all YQ2_OSTYPE=Darwin LDFLAGS="-L${sdl3_lib}"
+          export LIBRARY_PATH="$(brew --prefix sdl3)/lib"
+          make clean all YQ2_OSTYPE=Darwin
           ls -la release/
           test -f release/ref_gl4.so
