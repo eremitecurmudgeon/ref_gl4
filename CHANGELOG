@@ -1,0 +1,30 @@
+Eremite Curmudgeon 2026-12-20
+
+ref_gl4 (Yamagi Quake II OpenGL 4 Renderer Fork) ------------------------------
+
+Changes and Updates -----------------------------------------------------------
+
+* Fixed -Wdiscarded-qualifiers under GCC 15 (C23 const-preserving strchr) by
+  normalizing backslashes inside a mutable 256-byte buffer in GL4_FindImage().
+
+* Skipped sky surfaces and handled SURF_WARP surfaces properly on inline brush
+  models.
+
+* Added a Windows x86 and x86_64 MinGW GitHub Actions build workflow targeting
+  SDL3.
+
+Change Log --------------------------------------------------------------------
+
+src/client/refresh/gl4/gl4_image.c (816a41c)
+
+ - Normalized path backslashes in a mutable 256-byte buffer inside
+   GL4_FindImage() to resolve -Wdiscarded-qualifiers on C23 strchr.
+
+src/client/refresh/gl4/gl4_surf.c (3d8c1ac)
+
+ - Skipped sky surfaces and handled SURF_WARP on inline brush models.
+
+.github/workflows/win_mingw.yml (a32e31c..0064bfa)
+
+ - Added and configured Windows x86 and x86_64 MinGW CI builds with Windows
+   target flags and SDL3 include/library paths.
