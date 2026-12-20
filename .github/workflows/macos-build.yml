@@ -18,8 +18,8 @@ jobs:
         run: |
           brew install sdl3 pkgconf
 
-      - name: Build release/ref_gl4.dylib
+      - name: Build release/ref_gl4.so
         run: |
           make clean all YQ2_OSTYPE=Darwin
           ls -la release/
-          test -f release/ref_gl4.dylib
+          test -f release/ref_gl4.so

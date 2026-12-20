@@ -957,6 +957,36 @@ GL4_DrawNullModel(entity_t *currententity)
 	GL4_UpdateUBO3D();
 }
 
+/* Changed by EC: lift nested worker to file scope for Clang */
+static void
+GL4_ParticlesWorker(int start, int end, void* user)
+{
+    GL4_ParticlesCtx* c = (GL4_ParticlesCtx*)user;
+    const particle_t* P = c->particles;
+    part_vtx*         V = c->out;
+    const vec3_t      VO = {
+        c->viewOrg[0], c->viewOrg[1], c->viewOrg[2]
+    };
+    const float       ps = c->pointSize;
+
+    for (int i = start; i < end; ++i) {
+        const particle_t* p = &P[i];
+        part_vtx*         v = &V[i];
+
+        VectorCopy(p->origin, v->pos);
+        v->size = ps;
+        vec3_t off;
+        VectorSubtract(VO, p->origin, off);
+        v->dist = VectorLength(off);
+
+        unsigned rgba = d_8to24table[p->color & 0xFF];
+        v->color[0] = (float)( rgba        & 0xFF) * (1.0f/255.0f);
+        v->color[1] = (float)((rgba >> 8 ) & 0xFF) * (1.0f/255.0f);
+        v->color[2] = (float)((rgba >> 16) & 0xFF) * (1.0f/255.0f);
+        v->color[3] = p->alpha;
+    }
+}
+
 static void
 GL4_DrawParticles(void)
 {
@@ -980,33 +1010,8 @@ GL4_DrawParticles(void)
 
     ctx.pointSize = gl4_particle_size->value * (float)gl4_newrefdef.height / 480.0f;
 
-    //atsb: parallel workers
-    void worker(int start, int end, void* user) {
-        GL4_ParticlesCtx* c = (GL4_ParticlesCtx*)user;
-        const particle_t* P = c->particles;
-        part_vtx*         V = c->out;
-        const vec3_t      VO = { c->viewOrg[0], c->viewOrg[1], c->viewOrg[2] };
-        const float       ps = c->pointSize;
-
-        for (int i = start; i < end; ++i) {
-            const particle_t* p = &P[i];
-            part_vtx*         v = &V[i];
-
-            VectorCopy(p->origin, v->pos);
-            v->size = ps;
-            vec3_t off; VectorSubtract(VO, p->origin, off);
-            v->dist = VectorLength(off);
-
-            unsigned rgba = d_8to24table[p->color & 0xFF];
-            v->color[0] = (float)( rgba        & 0xFF) * (1.0f/255.0f);
-            v->color[1] = (float)((rgba >> 8 ) & 0xFF) * (1.0f/255.0f);
-            v->color[2] = (float)((rgba >> 16) & 0xFF) * (1.0f/255.0f);
-            v->color[3] = p->alpha;
-        }
-    }
-
-	// atsb: parallel runs again here, particles are all CPU driven still, and these are everywhere
-    GL4_ParallelTasks(numParticles, 1024, worker, &ctx);
+    /* Changed by EC: call file-scope GL4_ParticlesWorker */
+    GL4_ParallelTasks(numParticles, 1024, GL4_ParticlesWorker, &ctx);
 
     glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
