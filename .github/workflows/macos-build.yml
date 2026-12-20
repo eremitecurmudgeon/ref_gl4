@@ -1,0 +1,25 @@
+name: macOS Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install SDL3 and pkgconf
+        run: |
+          brew install sdl3 pkgconf
+
+      - name: Build release/ref_gl4.dylib
+        run: |
+          make clean all YQ2_OSTYPE=Darwin
+          ls -la release/
+          test -f release/ref_gl4.dylib
