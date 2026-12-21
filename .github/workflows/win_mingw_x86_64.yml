@@ -1,0 +1,83 @@
+name: Testbuild for Windows (x86_64) with MinGW
+on:
+  push:
+    branches:
+      - 'master'
+  pull_request:
+    types:
+      - edited
+      - opened
+      - synchronize
+concurrency:
+  group: ${{github.workflow}}-${{github.event_name == 'pull_request' && github.head_ref || github.sha}}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            family: x86_64
+            winapi: win64
+    name: win_buildenv_${{matrix.winapi}}
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+      - name: Setup build environment
+        shell: bash
+        run: |
+          curl -o makebuildenv.sh https://raw.githubusercontent.com/yquake2/yquake2/refs/heads/master/stuff/winbuild/makebuildenv.sh
+          chmod +x makebuildenv.sh
+          ./makebuildenv.sh buildenv
+          echo "${GITHUB_WORKSPACE}/buildenv/w64devkit-${{matrix.arch}}/bin/" >> ${GITHUB_PATH}
+      - name: Build
+        shell: sh -l {0}
+        run: |
+          cd ${GITHUB_WORKSPACE}
+          SDL_ROOT=${GITHUB_WORKSPACE}/buildenv/dep/SDL3
+          ls -la "${SDL_ROOT}"
+          SDL_INC="${SDL_ROOT}/${{matrix.family}}-w64-mingw32/include"
+          SDL_LIB="${SDL_ROOT}/${{matrix.family}}-w64-mingw32/lib"
+          if [ ! -f "${SDL_INC}/SDL3/SDL.h" ]; then
+            SDL_INC="${SDL_ROOT}/include"
+            SDL_LIB="${SDL_ROOT}/lib"
+          fi
+          make clean || true
+          make -j4 YQ2_OSTYPE=Windows \
+            SDLCFLAGS="-I${SDL_INC} -DUSE_SDL3" \
+            SDLLDFLAGS="-L${SDL_LIB} -lSDL3"
+      - name: Build
+        shell: sh -l {0}
+        run: |
+          cd ${GITHUB_WORKSPACE}
+          SDL_ROOT=${GITHUB_WORKSPACE}/buildenv/dep/SDL3
+          ls -la "${SDL_ROOT}" || true
+          SDL_INC="${SDL_ROOT}/${{matrix.family}}-w64-mingw32/include"
+          SDL_LIB="${SDL_ROOT}/${{matrix.family}}-w64-mingw32/lib"
+          if [ ! -f "${SDL_INC}/SDL3/SDL.h" ]; then
+            SDL_INC="${SDL_ROOT}/include"
+            SDL_LIB="${SDL_ROOT}/lib"
+          fi
+          rm -rf build release
+          YQ2_OSTYPE=Windows make -j4 \
+            YQ2_OSTYPE=Windows \
+            SDLCFLAGS="-I${SDL_INC} -DUSE_SDL3" \
+            SDLLDFLAGS="-L${SDL_LIB} -lSDL3"
+      - name: Create testbuild package
+        shell: bash
+        run: |
+          mkdir -p publish/quake2-ref_gl4-${{matrix.winapi}}-${{github.sha}}/misc/docs
+          cp -r release/* publish/quake2-ref_gl4-${{matrix.winapi}}-${{github.sha}}/
+          cp LICENSE publish/quake2-ref_gl4-${{matrix.winapi}}-${{github.sha}}/misc/docs/LICENSE.txt
+          cp README.md publish/quake2-ref_gl4-${{matrix.winapi}}-${{github.sha}}/misc/docs/README.txt
+      - name: Upload testbuild package
+        uses: actions/upload-artifact@v7
+        with:
+          name: quake2-ref_gl4-${{matrix.winapi}}-${{github.sha}}
+          path: publish/
+          if-no-files-found: error

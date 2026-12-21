@@ -1,4 +1,4 @@
-name: Testbuild for x86 and x86_64 Windows with MinGW
+name: Testbuild for Windows (x86) with MinGW
 on:
   push:
     branches:
@@ -24,9 +24,6 @@ jobs:
           - arch: x86
             family: i686
             winapi: win32
-          - arch: x64
-            family: x86_64
-            winapi: win64
     name: win_buildenv_${{matrix.winapi}}
     steps:
       - name: Check out repository code

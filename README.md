@@ -1,5 +1,7 @@
-[![Linux Build](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux-build.yml)
-[![Windows MinGW Build](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw.yml)
+[![Testbuild for Linux (x86_64)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux_x86_64.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux_x86_64.yml)
+[![Testbuild for Linux (aarch64)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux_aarch64.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/linux_aarch64.yml)
+[![Testbuild for Windows (x86) with MinGW](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw_x86.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw_x86.yml)
+[![Testbuild for Windows (x86_64) with MinGW](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw_x86_64.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/win_mingw_x86_64.yml)
 [![macOS Build](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/macos-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/ref_gl4/actions/workflows/macos-build.yml)
 
 This fork applies minor bug fixes and adds Linux, Windows, and macOS build support.

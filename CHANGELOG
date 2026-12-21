@@ -5,6 +5,9 @@
 - Add .github/workflows/linux-build.yml (x86_64 and aarch64).
 - Add .github/workflows/macos-build.yml (Homebrew SDL3 library path).
 - Add workflow status badges and brief fork note to README.md.
+- Split CI workflows into 5 per-target files (linux_x86_64.yml,
+  linux_aarch64.yml, win_mingw_x86.yml, win_mingw_x86_64.yml, and
+  macos-build.yml) and update README.md badges.
 
 Eremite Curmudgeon 2026-12-20
 
