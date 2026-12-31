@@ -949,21 +949,15 @@ static const char* fragmentBloomBright = MULTILINE_STRING(
         uniform sampler2D tex;
         uniform float threshold;
 
-        out vec4 outColor;
+out vec4 outColor;
 
         void main()
         {
             vec3 c = texture(tex, passTexCoord).rgb;
             float lum = max(max(c.r, c.g), c.b);
-
-            if(lum > threshold)
-            {
-                outColor = vec4(c, 1.0);
-            }
-            else
-            {
-                outColor = vec4(0.0, 0.0, 0.0, 1.0);
-            }
+            float excess = max(lum - threshold, 0.0);
+            vec3 bright = (lum > 0.0001) ? c * (excess / lum) : vec3(0.0);
+            outColor = vec4(bright, 1.0);
         }
 );
 
@@ -1023,18 +1017,19 @@ static const char* fragmentBloomComposite = MULTILINE_STRING(
         uniform sampler2D sceneTex;
         uniform sampler2D bloomTex;
 
-        out vec4 outColor;
+	out vec4 outColor;
 
-        void main()
+	void main()
         {
             vec3 scene = texture(sceneTex, passTexCoord).rgb;
-            vec3 bloom = texture(bloomTex, passTexCoord).rgb;
+            vec3 bloom = texture(bloomTex, vec2(passTexCoord.x, 1.0 - passTexCoord.y)).rgb;
 
-            float bloomStrength = 1.5 * intensity;
+            float bloomStrength = 0.8;
 
-            vec3 res = scene + bloom * bloomStrength;
+            vec3 res = clamp(scene + bloom * bloomStrength, 0.0, 1.0);
             outColor = vec4(res, 1.0);
         }
+
 );
 
 #undef MULTILINE_STRING

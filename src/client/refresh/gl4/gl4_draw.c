@@ -617,13 +617,6 @@ GLuint GL4_ApplyBloom(GLuint sceneTex, int sceneW, int sceneH)
     /* save old viewport */
     glGetIntegerv(GL_VIEWPORT, oldViewPort);
 
-    /* fullscreen quads for downsampled and full sizes (X,Y,S,T) */
-    GLfloat fsQuadDown[16] = {
-        -1.0f,  1.0f, 0.0f, 1.0f,
-        -1.0f, -1.0f, 0.0f, 0.0f,
-        1.0f,  1.0f, 1.0f, 1.0f,
-        1.0f, -1.0f, 1.0f, 0.0f
-    };
     GLfloat fsQuadFull[16] = {
         0.0f, (GLfloat)h, 0.0f, 1.0f,
         0.0f, 0.0f, 0.0f, 0.0f,
@@ -650,7 +643,7 @@ GLuint GL4_ApplyBloom(GLuint sceneTex, int sceneW, int sceneH)
         GLint locThreshold = glGetUniformLocation(gl4_bloomBright.shaderProgram, "threshold");
         if (locThreshold != -1) glUniform1f(locThreshold, threshold);
 
-        GL4_DrawFullscreenQuadFromArray(fsQuadDown);
+        GL4_DrawFullscreenQuadFromArray(fsQuadFull);
         glBindTexture(GL_TEXTURE_2D, 0);
     }
 
@@ -674,7 +667,7 @@ GLuint GL4_ApplyBloom(GLuint sceneTex, int sceneW, int sceneH)
         if (locDir != -1)
             glUniform2f(locDir, 1.0f / (float)bw, 0.0f);
 
-        GL4_DrawFullscreenQuadFromArray(fsQuadDown);
+        GL4_DrawFullscreenQuadFromArray(fsQuadFull);
         glBindTexture(GL_TEXTURE_2D, 0);
 
         /* vertical blur */
@@ -691,36 +684,40 @@ GLuint GL4_ApplyBloom(GLuint sceneTex, int sceneW, int sceneH)
         if (locDir != -1)
             glUniform2f(locDir, 0.0f, 1.0f / (float)bh);
 
-        GL4_DrawFullscreenQuadFromArray(fsQuadDown);
+        GL4_DrawFullscreenQuadFromArray(fsQuadFull);
         glBindTexture(GL_TEXTURE_2D, 0);
     }
 
-    /* composite pass*/
+/* composite pass */
     glBindFramebuffer(GL_FRAMEBUFFER, fboComp);
     glViewport(0, 0, w, h);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    /* render base scene */
     glDisable(GL_BLEND);
-    GL4_UseProgram(gl4state.si2D.shaderProgram);
-    GL4_SelectTMU(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, sceneTex);
-    GL4_DrawFullscreenQuadFromArray(fsQuadFull);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_ONE, GL_ONE);
+    if (gl4_bloomComposite.shaderProgram)
+    {
+        GL4_UseProgram(gl4_bloomComposite.shaderProgram);
 
-    GL4_UpdateUBOCommon();
+        GL4_SelectTMU(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, sceneTex);
+        GLint locScene = glGetUniformLocation(gl4_bloomComposite.shaderProgram, "sceneTex");
+        if (locScene != -1)
+            glUniform1i(locScene, 0);
 
-    GL4_UseProgram(gl4state.si2Dtinted.shaderProgram);
-    GL4_SelectTMU(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texBright);
-    GL4_DrawFullscreenQuadFromArray(fsQuadFull);
+GL4_SelectTMU(GL_TEXTURE1);
+        GLint prevTex1 = 0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &prevTex1);
+        glBindTexture(GL_TEXTURE_2D, texBright);
+        GLint locBloom = glGetUniformLocation(gl4_bloomComposite.shaderProgram, "bloomTex");
+        if (locBloom != -1)
+            glUniform1i(locBloom, 1);
 
-    /* restore engine blending */
-    glDisable(GL_BLEND);
-    gl4state.uniCommonData.color = HMM_Vec4(1.0f, 1.0f, 1.0f, 1.0f);
-    GL4_UpdateUBOCommon();
+        GL4_DrawFullscreenQuadFromArray(fsQuadFull);
+
+        glBindTexture(GL_TEXTURE_2D, (GLuint)prevTex1);
+        GL4_SelectTMU(GL_TEXTURE0);
+    }
 
     glBindTexture(GL_TEXTURE_2D, 0);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);

@@ -15,6 +15,11 @@ ref_gl4 (Yamagi Quake II OpenGL 4 Renderer Fork) ------------------------------
 
 Changes and Updates -----------------------------------------------------------
 
+- Fixed bloom rendering artifacts in GL4_ApplyBloom() and the bloom shaders:
+  opaque white translucent glass, black centers/rings in bright explosions and
+  particles, jet-black water surfaces from above, and vertically mirrored bloom
+  halos.
+
 * Fixed -Wdiscarded-qualifiers under GCC 15 (C23 const-preserving strchr) by
   normalizing backslashes inside a mutable 256-byte buffer in GL4_FindImage().
 
@@ -25,6 +30,28 @@ Changes and Updates -----------------------------------------------------------
   SDL3.
 
 Change Log --------------------------------------------------------------------
+
+src/client/refresh/gl4/gl4_draw.c
+
+- Removed the unused fsQuadDown (-1..1 NDC) vertex array in GL4_ApplyBloom()
+  and switched the bright and blur passes to fsQuadFull (0..w, 0..h) to match
+  the uni2D orthographic projection matrix.
+- Replaced the si2D + si2Dtinted composite pass in GL4_ApplyBloom() with
+  gl4_bloomComposite, eliminating fragmentSrc2D's alpha <= 0.666 discard (which
+  punched black holes in translucent explosions, particles, and water) and the
+  accidental double intensity2D/gamma pass (which blew translucent glass out to
+  solid white).
+- Saved and restored GL_TEXTURE_BINDING_2D on GL_TEXTURE1 around the bloom
+  composite draw so lightmap0 stays in sync with the renderer's texture cache.
+
+src/client/refresh/gl4/gl4_shaders.c
+
+- Updated fragmentBloomBright to use soft-excess extraction above threshold
+  instead of a hard cutoff that copied the full pixel color.
+- Updated fragmentBloomComposite to flip bloomTex vertically (1.0 - y) to
+  compensate for the three odd Y-flips in the bright/blur passes, replaced the
+  1.5 * intensity multiplier with a fixed 0.8 bloomStrength, and clamped output
+  RGB to [0.0, 1.0].
 
 src/client/refresh/gl4/gl4_image.c (816a41c)
 
